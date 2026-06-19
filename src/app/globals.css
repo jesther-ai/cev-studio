@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Design tokens (Tailwind v4, CSS-first @theme).
+   Lime is rationed deliberately: it appears only on the headline accent, the
+   primary CTA, focus rings, and the brand dot. Olive carries everything muted.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Brand accent */
+  --color-lime: #bef264; /* lime-300 — primary accent */
+  --color-lime-bright: #d9f99d; /* hover */
+  --color-lime-deep: #a3e635; /* lime-400 */
+
+  /* Supporting tone */
+  --color-olive: #8c9072;
+  --color-olive-muted: #6a6e54;
+
+  /* Surfaces & text */
+  --color-bg: #0a0b09; /* near-black, faintly olive */
+  --color-surface: #121310;
+  --color-surface-2: #181a14;
+  --color-border: #262a1e;
+  --color-fg: #f1f3ea;
+  --color-muted: #a3a68f;
+
+  /* Type — wired to next/font CSS variables set in layout.tsx */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display:
+    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Offset anchored sections so the sticky header doesn't cover them. */
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-bg);
+  }
+
+  /* Respect users who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
