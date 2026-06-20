@@ -14,16 +14,16 @@ them newest-first.
 
 ## Stack
 
-| Concern    | Choice                                                           |
-| ---------- | ---------------------------------------------------------------- |
-| Framework  | Next.js 15 (App Router), React 19, TypeScript                    |
-| Styling    | Tailwind CSS v4 (CSS-first `@theme` tokens)                      |
-| Form       | Server Action + `useActionState`, shared **Zod** schema          |
-| Database   | Supabase (Postgres), single `submissions` table with RLS         |
-| Anti-spam  | Honeypot field (no captcha)                                      |
-| Admin auth | Single `ADMIN_PASSWORD` env, enforced in middleware (Basic Auth) |
-| Hosting    | Vercel                                                           |
-| Tooling    | pnpm, ESLint, Prettier                                           |
+| Concern    | Choice                                                            |
+| ---------- | ----------------------------------------------------------------- |
+| Framework  | Next.js 15 (App Router), React 19, TypeScript                     |
+| Styling    | Tailwind CSS v4 (CSS-first `@theme` tokens)                       |
+| Form       | Server Action + `useActionState`, shared **Zod** schema           |
+| Database   | Supabase (Postgres), single `submissions` table with RLS          |
+| Anti-spam  | Honeypot field (no captcha)                                       |
+| Admin auth | Single `ADMIN_PASSWORD` env → themed login page + httpOnly cookie |
+| Hosting    | Vercel                                                            |
+| Tooling    | pnpm, ESLint, Prettier                                            |
 
 ---
 
@@ -65,7 +65,8 @@ Fill in:
 pnpm dev          # http://localhost:3000
 ```
 
-Visit **`/admin`** and sign in with any username and the `ADMIN_PASSWORD` you set.
+Visit **`/admin`** — you'll be redirected to a themed login page; enter the
+`ADMIN_PASSWORD` you set.
 
 ---
 
@@ -109,9 +110,13 @@ The `submissions` table has Row Level Security enabled:
 
 ### `/admin` gate
 
-`src/middleware.ts` protects `/admin/*` with HTTP Basic Auth against a single
-`ADMIN_PASSWORD`, compared in constant time. It fails closed: with no password
-configured, the route returns `503`.
+`src/middleware.ts` protects `/admin/*` and redirects unauthenticated requests
+to a **themed `/admin/login` page** (instead of the browser's native Basic Auth
+dialog). Submitting the correct `ADMIN_PASSWORD` (compared in constant time)
+sets an **httpOnly cookie** holding a SHA-256 token derived from the password —
+the plaintext never reaches the browser, and rotating the password invalidates
+every session. It fails closed: no valid cookie → bounced to login. A **Log
+out** button clears the cookie.
 
 ---
 
@@ -140,15 +145,18 @@ src/
     page.tsx              # landing page composition
     globals.css           # Tailwind v4 @theme tokens (palette + fonts)
     icon.svg              # favicon / brand mark
-    admin/page.tsx        # password-gated submissions list
+    admin/page.tsx        # submissions list (cookie-gated) + log out
+    admin/actions.ts      # login / logout server actions (set/clear cookie)
+    admin/login/          # themed login page + client form
   components/              # header, hero, contact-form, services, studio, footer
   content/site.ts         # all copy in one place
   lib/
     schema.ts             # shared Zod schema + honeypot
+    auth.ts               # admin session token + constant-time compare
     env.ts                # lazily-validated env access
     supabase/server.ts    # anon client (RLS, insert-only)
     supabase/admin.ts     # service-role client (server-only)
-  middleware.ts           # /admin Basic Auth gate
+  middleware.ts           # /admin cookie-session gate → /admin/login
 supabase/migrations/      # SQL: table + RLS
 ```
 

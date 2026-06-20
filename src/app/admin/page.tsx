@@ -1,5 +1,6 @@
-import { Inbox } from "lucide-react";
+import { Inbox, LogOut } from "lucide-react";
 
+import { logout } from "@/app/admin/actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Submission } from "@/lib/types";
 
@@ -39,14 +40,25 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <header className="border-border flex items-baseline justify-between gap-4 border-b pb-6">
+      <header className="border-border flex flex-wrap items-center justify-between gap-4 border-b pb-6">
         <div>
           <h1 className="text-fg text-2xl font-semibold tracking-tight">Submissions</h1>
           <p className="text-muted mt-1 text-sm">Newest first.</p>
         </div>
-        <span className="border-border text-muted shrink-0 rounded-full border px-3 py-1 text-sm">
-          {submissions.length} {submissions.length === 1 ? "message" : "messages"}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="border-border text-muted shrink-0 rounded-full border px-3 py-1 text-sm">
+            {submissions.length} {submissions.length === 1 ? "message" : "messages"}
+          </span>
+          <form action={logout}>
+            <button
+              type="submit"
+              className="border-border text-muted hover:text-fg hover:border-olive focus-visible:outline-lime inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <LogOut className="size-3.5" aria-hidden="true" />
+              Log out
+            </button>
+          </form>
+        </div>
       </header>
 
       {submissions.length === 0 ? (
