@@ -1,10 +1,6 @@
 "use server";
 
-import {
-  HONEYPOT_FIELD,
-  submissionSchema,
-  type FieldErrors,
-} from "@/lib/schema";
+import { HONEYPOT_FIELD, submissionSchema, type FieldErrors } from "@/lib/schema";
 import { createAnonServerClient } from "@/lib/supabase/server";
 
 /** Values echoed back to the form so a failed submit doesn't lose what was typed. */

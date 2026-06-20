@@ -3,11 +3,11 @@ import { Logo } from "@/components/logo";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-bg/80 backdrop-blur supports-[backdrop-filter]:bg-bg/60">
+    <header className="border-border/60 bg-bg/80 supports-[backdrop-filter]:bg-bg/60 sticky top-0 z-50 border-b backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <a
           href="#top"
-          className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
+          className="focus-visible:outline-lime rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label={`${site.name} — back to top`}
         >
           <Logo />
@@ -19,7 +19,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="rounded-full px-3 py-2 text-sm text-muted transition hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+                  className="text-muted hover:text-fg focus-visible:outline-lime rounded-full px-3 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {item.label}
                 </a>
@@ -28,7 +28,7 @@ export function SiteHeader() {
           </ul>
           <a
             href={site.navCta.href}
-            className="rounded-full border border-lime/40 px-4 py-2 text-sm font-medium text-lime transition hover:border-lime hover:bg-lime/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+            className="border-lime/40 text-lime hover:border-lime hover:bg-lime/10 focus-visible:outline-lime rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {site.navCta.label}
           </a>

@@ -27,10 +27,9 @@ export default async function AdminPage() {
   if (error) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="text-2xl font-semibold text-fg">Submissions</h1>
+        <h1 className="text-fg text-2xl font-semibold">Submissions</h1>
         <p className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          Couldn&apos;t load submissions. Check the server logs and Supabase
-          configuration.
+          Couldn&apos;t load submissions. Check the server logs and Supabase configuration.
         </p>
       </main>
     );
@@ -40,47 +39,38 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <header className="flex items-baseline justify-between gap-4 border-b border-border pb-6">
+      <header className="border-border flex items-baseline justify-between gap-4 border-b pb-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-fg">
-            Submissions
-          </h1>
-          <p className="mt-1 text-sm text-muted">Newest first.</p>
+          <h1 className="text-fg text-2xl font-semibold tracking-tight">Submissions</h1>
+          <p className="text-muted mt-1 text-sm">Newest first.</p>
         </div>
-        <span className="shrink-0 rounded-full border border-border px-3 py-1 text-sm text-muted">
-          {submissions.length}{" "}
-          {submissions.length === 1 ? "message" : "messages"}
+        <span className="border-border text-muted shrink-0 rounded-full border px-3 py-1 text-sm">
+          {submissions.length} {submissions.length === 1 ? "message" : "messages"}
         </span>
       </header>
 
       {submissions.length === 0 ? (
-        <div className="mt-16 flex flex-col items-center gap-3 text-center text-muted">
-          <Inbox className="size-8 text-olive" aria-hidden="true" />
+        <div className="text-muted mt-16 flex flex-col items-center gap-3 text-center">
+          <Inbox className="text-olive size-8" aria-hidden="true" />
           <p>No submissions yet.</p>
         </div>
       ) : (
         <ul className="mt-8 flex flex-col gap-4">
           {submissions.map((submission) => (
-            <li
-              key={submission.id}
-              className="rounded-2xl border border-border bg-surface/50 p-5"
-            >
+            <li key={submission.id} className="border-border bg-surface/50 rounded-2xl border p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="font-medium text-fg">{submission.name}</p>
-                <time
-                  dateTime={submission.created_at}
-                  className="text-xs text-muted"
-                >
+                <p className="text-fg font-medium">{submission.name}</p>
+                <time dateTime={submission.created_at} className="text-muted text-xs">
                   {dateFormatter.format(new Date(submission.created_at))} UTC
                 </time>
               </div>
               <a
                 href={`mailto:${submission.email}`}
-                className="text-sm text-lime underline-offset-4 hover:underline"
+                className="text-lime text-sm underline-offset-4 hover:underline"
               >
                 {submission.email}
               </a>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted">
+              <p className="text-muted mt-3 text-sm leading-relaxed whitespace-pre-wrap">
                 {submission.message}
               </p>
             </li>

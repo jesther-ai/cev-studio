@@ -1,0 +1,7 @@
+# Generated / vendored — never reformat
+pnpm-lock.yaml
+node_modules
+.next
+out
+build
+next-env.d.ts

@@ -52,8 +52,7 @@ export const site = {
       emailLabel: "Email",
       emailPlaceholder: "jane@company.com",
       messageLabel: "What are you building?",
-      messagePlaceholder:
-        "A few lines about the project, the timeline, and the hard part.",
+      messagePlaceholder: "A few lines about the project, the timeline, and the hard part.",
       cta: "Send it over",
       ctaHint: "No spam. A real person replies within a day — from a human address.",
       invalidSummary: "A couple of fields need a look before this can send.",

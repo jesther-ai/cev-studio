@@ -14,7 +14,7 @@ them newest-first.
 
 ## Stack
 
-| Concern    | Choice                                                            |
+| Concern    | Choice                                                           |
 | ---------- | ---------------------------------------------------------------- |
 | Framework  | Next.js 15 (App Router), React 19, TypeScript                    |
 | Styling    | Tailwind CSS v4 (CSS-first `@theme` tokens)                      |
@@ -22,7 +22,7 @@ them newest-first.
 | Database   | Supabase (Postgres), single `submissions` table with RLS         |
 | Anti-spam  | Honeypot field (no captcha)                                      |
 | Admin auth | Single `ADMIN_PASSWORD` env, enforced in middleware (Basic Auth) |
-| Hosting    | Vercel                                                            |
+| Hosting    | Vercel                                                           |
 | Tooling    | pnpm, ESLint, Prettier                                           |
 
 ---
@@ -52,12 +52,12 @@ cp .env.local.example .env.local
 
 Fill in:
 
-| Variable                        | Used by                          | Notes                                |
-| ------------------------------- | -------------------------------- | ------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`      | form insert + admin read         | Project URL                          |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | form insert (RLS, insert-only)   | Safe for the browser                 |
-| `SUPABASE_SERVICE_ROLE_KEY`     | `/admin` read                    | **Server only.** Bypasses RLS.       |
-| `ADMIN_PASSWORD`                | `/admin` gate                    | Use a long, random value             |
+| Variable                        | Used by                        | Notes                          |
+| ------------------------------- | ------------------------------ | ------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | form insert + admin read       | Project URL                    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | form insert (RLS, insert-only) | Safe for the browser           |
+| `SUPABASE_SERVICE_ROLE_KEY`     | `/admin` read                  | **Server only.** Bypasses RLS. |
+| `ADMIN_PASSWORD`                | `/admin` gate                  | Use a long, random value       |
 
 ### 4. Run
 

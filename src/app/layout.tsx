@@ -36,12 +36,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="min-h-dvh bg-bg text-fg antialiased">{children}</body>
+      <body className="bg-bg text-fg min-h-dvh antialiased">{children}</body>
     </html>
   );
 }
