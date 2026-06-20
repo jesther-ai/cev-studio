@@ -8,27 +8,22 @@
 @theme {
   /* Brand accent */
   --color-lime: #bef264; /* lime-300 — primary accent */
-  --color-lime-bright: #d9f99d; /* hover */
-  --color-lime-deep: #a3e635; /* lime-400 */
+  --color-lime-bright: #d9f99d; /* CTA hover */
 
-  /* Supporting tone */
+  /* Supporting tone (passes WCAG AA as text on the dark surfaces) */
   --color-olive: #8c9072;
-  --color-olive-muted: #6a6e54;
 
   /* Surfaces & text */
   --color-bg: #0a0b09; /* near-black, faintly olive */
   --color-surface: #121310;
-  --color-surface-2: #181a14;
   --color-border: #262a1e;
   --color-fg: #f1f3ea;
   --color-muted: #a3a68f;
 
   /* Type — wired to next/font CSS variables set in layout.tsx */
-  --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display:
-    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui,
-    sans-serif;
+    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {

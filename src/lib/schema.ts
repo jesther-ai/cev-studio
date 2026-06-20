@@ -3,16 +3,16 @@ import { z } from "zod";
 /**
  * Shared validation schema for the contact form.
  *
- * Used on the client (instant feedback) and re-run on the server inside the
- * Server Action — the server is the source of truth; the client copy is a
+ * Run on the client for instant feedback and re-run on the server inside the
+ * Server Action — the server is the source of truth; the client pass is a
  * progressive-enhancement nicety.
+ *
+ * These bounds are intentionally stricter than the database CHECK constraints
+ * in supabase/migrations/0001_create_submissions.sql (name<=200, email<=320,
+ * message<=5000), which exist only as a last-resort backstop.
  */
 export const submissionSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Please enter your name.")
-    .max(80, "That name is a little long."),
+  name: z.string().trim().min(2, "Please enter your name.").max(80, "That name is a little long."),
   email: z
     .string()
     .trim()

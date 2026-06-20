@@ -12,18 +12,15 @@ export const config = {
 };
 
 /**
- * Constant-time comparison so the response time doesn't leak how many
- * leading characters of the password were correct.
+ * Constant-time byte comparison so the response time doesn't leak how many
+ * leading bytes of the password were correct.
  */
-function timingSafeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const aBytes = enc.encode(a);
-  const bBytes = enc.encode(b);
-  const length = Math.max(aBytes.length, bBytes.length);
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  const length = Math.max(a.length, b.length);
   // Start with the length difference so unequal-length inputs never match.
-  let mismatch = aBytes.length ^ bBytes.length;
+  let mismatch = a.length ^ b.length;
   for (let i = 0; i < length; i++) {
-    mismatch |= (aBytes[i] ?? 0) ^ (bBytes[i] ?? 0);
+    mismatch |= (a[i] ?? 0) ^ (b[i] ?? 0);
   }
   return mismatch === 0;
 }
@@ -46,16 +43,19 @@ export function middleware(request: NextRequest) {
 
   const header = request.headers.get("authorization");
   if (header?.startsWith("Basic ")) {
-    let decoded = "";
+    let bytes: Uint8Array;
     try {
-      decoded = atob(header.slice("Basic ".length));
+      // atob yields a Latin-1 string (one char = one raw byte); recover the
+      // actual bytes so UTF-8 (non-ASCII) passwords compare correctly.
+      const binary = atob(header.slice("Basic ".length));
+      bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     } catch {
       return UNAUTHORIZED("Invalid credentials.");
     }
-    // Basic auth is "user:pass"; we ignore the username and check the password.
-    const separator = decoded.indexOf(":");
-    const provided = separator === -1 ? decoded : decoded.slice(separator + 1);
-    if (timingSafeEqual(provided, password)) {
+    // Basic auth is "user:pass"; ignore the username, compare the password.
+    const separator = bytes.indexOf(0x3a); // ":"
+    const provided = separator === -1 ? bytes : bytes.subarray(separator + 1);
+    if (timingSafeEqual(provided, new TextEncoder().encode(password))) {
       return NextResponse.next();
     }
   }
