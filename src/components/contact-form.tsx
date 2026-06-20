@@ -3,7 +3,8 @@
 import { useActionState, useId, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 
-import { initialContactState, submitContact } from "@/app/actions";
+import { submitContact } from "@/app/actions";
+import { initialContactState } from "@/lib/contact";
 import { HONEYPOT_FIELD, submissionSchema, type FieldErrors } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 

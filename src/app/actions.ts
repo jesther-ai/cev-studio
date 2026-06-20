@@ -1,23 +1,8 @@
 "use server";
 
+import type { ContactState, ContactValues } from "@/lib/contact";
 import { HONEYPOT_FIELD, submissionSchema, type FieldErrors } from "@/lib/schema";
 import { createAnonServerClient } from "@/lib/supabase/server";
-
-/** Values echoed back to the form so a failed submit doesn't lose what was typed. */
-export type ContactValues = {
-  name: string;
-  email: string;
-  message: string;
-};
-
-/** Result of a contact-form submission, consumed by `useActionState`. */
-export type ContactState =
-  | { status: "idle" }
-  | { status: "success" }
-  | { status: "invalid"; fieldErrors: FieldErrors; values: ContactValues }
-  | { status: "error"; values: ContactValues };
-
-export const initialContactState: ContactState = { status: "idle" };
 
 export async function submitContact(
   _prevState: ContactState,
