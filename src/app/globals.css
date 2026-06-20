@@ -65,3 +65,115 @@
     }
   }
 }
+
+/* The project form rests like a card tucked behind the right edge of the page.
+   Its gutter calculation keeps exactly half the card outside the viewport at
+   both full-bleed and max-width layouts. */
+@layer components {
+  .project-window {
+    --project-window-gutter: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem));
+  }
+
+  .project-window[data-state="peeking"] {
+    transform: translateX(calc(50% + var(--project-window-gutter))) rotate(3.25deg);
+  }
+
+  .project-window[data-state="peeking"]:hover {
+    transform: translateX(calc(50% + var(--project-window-gutter) - 1rem)) rotate(2.25deg);
+  }
+
+  .project-window[data-state="open"] {
+    transform: translateX(0) rotate(0);
+  }
+
+  .success-state {
+    transform-origin: 50% 0;
+    animation: success-state-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .success-state > * {
+    animation: success-content-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .success-state > :nth-child(1) {
+    animation-delay: 100ms;
+  }
+
+  .success-state > :nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  .success-state > :nth-child(3) {
+    animation-delay: 220ms;
+  }
+
+  /* A submission that arrives live slides down into place and settles out of a
+     lime glow — distinct from the static cards already on screen. The reduced-
+     motion rule above collapses this to an instant, glow-free appearance. */
+  .animate-submission-in {
+    animation:
+      submission-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both,
+      submission-glow 1.7s ease-out both;
+  }
+
+  .delete-confirm {
+    animation: delete-confirm-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Older messages revealed by "Load more" rise gently into place. Staggered
+     per item via an inline animation-delay. No lime glow — these are history,
+     not new arrivals. The reduced-motion rule above collapses them instantly. */
+  .animate-submission-more {
+    animation: submission-more-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes success-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.975);
+  }
+}
+
+@keyframes success-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes submission-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes submission-glow {
+  from {
+    box-shadow:
+      0 0 0 1px var(--color-lime),
+      0 0 28px -6px var(--color-lime);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes delete-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.4rem);
+  }
+}
+
+@keyframes submission-more-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}

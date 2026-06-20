@@ -2,6 +2,7 @@
 
 import type { ContactState, ContactValues } from "@/lib/contact";
 import { HONEYPOT_FIELD, submissionSchema, type FieldErrors } from "@/lib/schema";
+import { broadcastNewSubmission } from "@/lib/supabase/realtime";
 import { createAnonServerClient } from "@/lib/supabase/server";
 
 export async function submitContact(
@@ -47,6 +48,10 @@ export async function submitContact(
       console.error("[submitContact] insert failed:", error.message);
       return { status: "error", values };
     }
+
+    // Nudge any open admin tab to refetch. Awaited (not fire-and-forget) so the
+    // ping actually flushes before this serverless invocation can be frozen.
+    await broadcastNewSubmission();
   } catch (err) {
     console.error("[submitContact] unexpected error:", err);
     return { status: "error", values };

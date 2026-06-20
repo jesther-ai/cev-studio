@@ -1,6 +1,8 @@
-import { Inbox, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import { logout } from "@/app/admin/actions";
+import { SubmissionsFeed } from "@/app/admin/submissions-feed";
+import { SUBMISSIONS_PAGE_SIZE } from "@/lib/pagination";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Submission } from "@/lib/types";
 
@@ -12,18 +14,14 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
-
 export default async function AdminPage() {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  // First page only, plus the exact total so the feed knows whether more exist.
+  const { data, count, error } = await supabase
     .from("submissions")
-    .select("id, name, email, message, created_at")
-    .order("created_at", { ascending: false });
+    .select("id, name, email, message, created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(0, SUBMISSIONS_PAGE_SIZE - 1);
 
   if (error) {
     return (
@@ -45,50 +43,18 @@ export default async function AdminPage() {
           <h1 className="text-fg text-2xl font-semibold tracking-tight">Submissions</h1>
           <p className="text-muted mt-1 text-sm">Newest first.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="border-border text-muted shrink-0 rounded-full border px-3 py-1 text-sm">
-            {submissions.length} {submissions.length === 1 ? "message" : "messages"}
-          </span>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="border-border text-muted hover:text-fg hover:border-olive focus-visible:outline-lime inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <LogOut className="size-3.5" aria-hidden="true" />
-              Log out
-            </button>
-          </form>
-        </div>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="border-border text-muted hover:text-fg hover:border-olive focus-visible:outline-lime inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" />
+            Log out
+          </button>
+        </form>
       </header>
 
-      {submissions.length === 0 ? (
-        <div className="text-muted mt-16 flex flex-col items-center gap-3 text-center">
-          <Inbox className="text-olive size-8" aria-hidden="true" />
-          <p>No submissions yet.</p>
-        </div>
-      ) : (
-        <ul className="mt-8 flex flex-col gap-4">
-          {submissions.map((submission) => (
-            <li key={submission.id} className="border-border bg-surface/50 rounded-2xl border p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="text-fg font-medium">{submission.name}</p>
-                <time dateTime={submission.created_at} className="text-muted text-xs">
-                  {dateFormatter.format(new Date(submission.created_at))} UTC
-                </time>
-              </div>
-              <a
-                href={`mailto:${submission.email}`}
-                className="text-lime text-sm underline-offset-4 hover:underline"
-              >
-                {submission.email}
-              </a>
-              <p className="text-muted mt-3 text-sm leading-relaxed whitespace-pre-wrap">
-                {submission.message}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SubmissionsFeed initial={submissions} total={count ?? submissions.length} />
     </main>
   );
 }
