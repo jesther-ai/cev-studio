@@ -10,7 +10,7 @@ export function SiteHeader() {
           className="focus-visible:outline-lime rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label={`${site.name} — back to top`}
         >
-          <Logo />
+          <Logo priority />
         </a>
 
         <nav className="flex items-center gap-1 sm:gap-2">

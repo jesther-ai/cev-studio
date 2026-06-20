@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useId, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 
 import { submitContact } from "@/app/actions";
@@ -78,7 +78,7 @@ function ContactFormInner({ copy, onReset }: { copy: ContactCopy; onReset: () =>
   if (state.status === "success") {
     return (
       <div
-        className="border-lime/30 bg-surface/60 flex flex-col items-start gap-4 rounded-2xl border p-8"
+        className="success-state border-lime/30 bg-surface/60 flex flex-col items-start gap-4 rounded-2xl border p-8"
         role="status"
       >
         <CheckCircle2 className="text-lime size-8" aria-hidden="true" />
@@ -103,99 +103,99 @@ function ContactFormInner({ copy, onReset }: { copy: ContactCopy; onReset: () =>
   const fieldErrors: FieldErrors = { ...serverFieldErrors, ...clientErrors };
   const hasFieldErrors = Object.keys(fieldErrors).length > 0;
   const values = state.status === "invalid" || state.status === "error" ? state.values : undefined;
+  const summaryMessage =
+    state.status === "error" ? copy.errorGeneric : hasFieldErrors ? copy.invalidSummary : undefined;
+  const summaryIsGenericError = state.status === "error";
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
-        >
-          {copy.errorGeneric}
-        </p>
-      )}
-      {hasFieldErrors && (
-        <p
-          role="alert"
-          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
-        >
-          {copy.invalidSummary}
-        </p>
-      )}
-
-      <Field
-        id={nameId}
-        name="name"
-        label={copy.nameLabel}
-        placeholder={copy.namePlaceholder}
-        autoComplete="name"
-        defaultValue={values?.name}
-        error={fieldErrors.name}
-      />
-      <Field
-        id={emailId}
-        name="email"
-        type="email"
-        label={copy.emailLabel}
-        placeholder={copy.emailPlaceholder}
-        autoComplete="email"
-        defaultValue={values?.email}
-        error={fieldErrors.email}
-      />
-      <Field
-        id={messageId}
-        name="message"
-        label={copy.messageLabel}
-        placeholder={copy.messagePlaceholder}
-        defaultValue={values?.message}
-        error={fieldErrors.message}
-        multiline
+    <form action={formAction} onSubmit={handleSubmit} noValidate className="flex flex-col">
+      <AnimatedMessage
+        message={summaryMessage}
+        role="alert"
+        expandedSpacing="mb-5"
+        className={cn(
+          "rounded-lg border px-4 py-3 text-sm",
+          summaryIsGenericError
+            ? "border-red-500/30 bg-red-500/10 text-red-300"
+            : "border-amber-500/30 bg-amber-500/10 text-amber-200",
+        )}
       />
 
-      {/* Honeypot — off-screen, hidden from assistive tech and tab order. */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          width: 1,
-          height: 1,
-          overflow: "hidden",
-        }}
-      >
-        <label htmlFor={honeypotId}>Company</label>
-        <input
-          id={honeypotId}
-          type="text"
-          name={HONEYPOT_FIELD}
-          tabIndex={-1}
-          autoComplete="off"
-          defaultValue=""
+      <div className="flex flex-col gap-5">
+        <Field
+          id={nameId}
+          name="name"
+          label={copy.nameLabel}
+          placeholder={copy.namePlaceholder}
+          autoComplete="name"
+          defaultValue={values?.name}
+          error={fieldErrors.name}
         />
-      </div>
+        <Field
+          id={emailId}
+          name="email"
+          type="email"
+          label={copy.emailLabel}
+          placeholder={copy.emailPlaceholder}
+          autoComplete="email"
+          defaultValue={values?.email}
+          error={fieldErrors.email}
+        />
+        <Field
+          id={messageId}
+          name="message"
+          label={copy.messageLabel}
+          placeholder={copy.messagePlaceholder}
+          defaultValue={values?.message}
+          error={fieldErrors.message}
+          multiline
+        />
 
-      <div className="flex flex-col gap-3 pt-1">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            "group bg-lime inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5",
-            "text-bg text-sm font-semibold transition",
-            "hover:bg-lime-bright focus-visible:outline-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
-            "disabled:cursor-not-allowed disabled:opacity-70",
-          )}
+        {/* Honeypot — off-screen, hidden from assistive tech and tab order. */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: "-9999px",
+            width: 1,
+            height: 1,
+            overflow: "hidden",
+          }}
         >
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <ArrowRight
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          )}
-          {copy.cta}
-        </button>
-        <p className="text-muted text-xs">{copy.ctaHint}</p>
+          <label htmlFor={honeypotId}>Company</label>
+          <input
+            id={honeypotId}
+            type="text"
+            name={HONEYPOT_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={isPending}
+            className={cn(
+              "group bg-lime inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5",
+              "text-bg text-sm font-semibold transition",
+              "hover:bg-lime-bright focus-visible:outline-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+              "disabled:cursor-not-allowed disabled:opacity-70",
+            )}
+          >
+            {isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            )}
+            {copy.cta}
+          </button>
+          <p className="text-muted text-xs">{copy.ctaHint}</p>
+        </div>
       </div>
     </form>
   );
@@ -227,13 +227,13 @@ function Field({
   const errorId = `${id}-error`;
   const sharedClasses = cn(
     "w-full rounded-xl border bg-surface/60 px-4 py-3 text-sm text-fg placeholder:text-olive",
-    "transition focus:outline-none focus:ring-2 focus:ring-lime/60 focus:border-lime/60",
+    "transition-[border-color,box-shadow,background-color] duration-300 focus:outline-none focus:ring-2 focus:ring-lime/60 focus:border-lime/60",
     error ? "border-red-500/60" : "border-border",
   );
 
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-fg text-sm font-medium">
+    <div className="flex flex-col">
+      <label htmlFor={id} className="text-fg mb-2 text-sm font-medium">
         {label}
       </label>
       {multiline ? (
@@ -260,11 +260,48 @@ function Field({
           className={sharedClasses}
         />
       )}
-      {error && (
-        <p id={errorId} className="text-xs text-red-300">
-          {error}
-        </p>
+      <AnimatedMessage
+        id={errorId}
+        message={error}
+        expandedSpacing="mt-2"
+        className="text-xs text-red-300"
+      />
+    </div>
+  );
+}
+
+type AnimatedMessageProps = {
+  message?: string;
+  className: string;
+  expandedSpacing: "mt-2" | "mb-5";
+  id?: string;
+  role?: "alert";
+};
+
+/** Keeps the last message mounted long enough for its exit transition to run. */
+function AnimatedMessage({ message, className, expandedSpacing, id, role }: AnimatedMessageProps) {
+  const [lastMessage, setLastMessage] = useState(message ?? "");
+  const visible = Boolean(message);
+
+  useEffect(() => {
+    if (message) setLastMessage(message);
+  }, [message]);
+
+  return (
+    <div
+      aria-hidden={!visible}
+      className={cn(
+        "grid transition-[grid-template-rows,opacity,transform,margin] duration-300 ease-out motion-reduce:transition-none",
+        visible
+          ? cn("translate-y-0 grid-rows-[1fr] opacity-100", expandedSpacing)
+          : "m-0 -translate-y-1 grid-rows-[0fr] opacity-0",
       )}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <p id={id} role={visible ? role : undefined} className={className}>
+          {message ?? lastMessage}
+        </p>
+      </div>
     </div>
   );
 }
